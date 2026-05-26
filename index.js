@@ -34,6 +34,21 @@ async function run() {
     await client.connect();
 
     const db = client.db('loan_link_2');
+    const usersCollection = db.collection('users');
+
+    // user related API
+    app.post('/users', async (req, res) => {
+      const user = req.body;
+      const role = user.role
+      const email = user.email
+      const query = { email: email }
+      const existingUser = await usersCollection.findOne(query);
+      if (existingUser) {
+        return res.status(400).send({ error: 'User with this email already exists' });
+      }
+      const result = await usersCollection.insertOne(user);
+      res.send(result);
+    });
 
 
     // Send a ping to confirm a successful connection
