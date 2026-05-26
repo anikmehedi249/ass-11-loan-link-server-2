@@ -35,6 +35,7 @@ async function run() {
 
     const db = client.db('loan_link_2');
     const usersCollection = db.collection('users');
+    const loansCollection = db.collection('loans');
 
     // user related API
     app.post('/users', async (req, res) => {
@@ -49,6 +50,23 @@ async function run() {
       const result = await usersCollection.insertOne(user);
       res.send(result);
     });
+
+    // loans related API
+    app.post('/loans', async(req,res) => {
+      const loan = req.body;
+      const newLoan = {
+        ...loan,
+         createdAt: new Date(),
+  }
+      const result = await loansCollection.insertOne(newLoan);
+      res.send(result);
+})
+
+  app.get('/featured-loans', async(req,res) => {
+    const cursor = loansCollection.find().sort({ createdAt: -1 }).limit(6);
+    const result = await cursor.toArray();
+    res.send(result);
+  })
 
 
     // Send a ping to confirm a successful connection
